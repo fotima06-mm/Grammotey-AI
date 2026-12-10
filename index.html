@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Грамотей AI — умный корректор русского языка</title>
+  <meta name="description" content="Грамотей AI исправляет орфографические, грамматические и пунктуационные ошибки и объясняет правила простым языком. Для учеников 6 класса.">
+  <!-- Шрифт Nunito (с кириллицей) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===================== ШАПКА ===================== -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#home" class="logo">
+        <span class="logo__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v14c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></svg>
+        </span>
+        <span class="logo__text">
+          <b>Грамотей <span class="grad">AI</span></b>
+          <small>Пиши грамотно. Думай шире.</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#home" class="nav__link active">Главная</a>
+        <a href="#checker" class="nav__link">Проверка</a>
+        <a href="#rules" class="nav__link">Правила</a>
+        <a href="#trainer" class="nav__link">Тренажёр</a>
+        <a href="#ask" class="nav__link">Спроси ИИ</a>
+        <a href="#about" class="nav__link">О нас</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="xp" id="xpBtn" title="Твои звёзды и прогресс">⭐ <span id="xpValue">0</span></button>
+        <button class="btn btn--primary btn--sm" id="loginBtn">Войти</button>
+        <button class="burger" id="burger" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== ГЛАВНАЯ ===================== -->
+    <section class="hero" id="home">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <span class="pill">✨ Для учеников 6 класса</span>
+          <h1>Грамотей <span class="grad">AI</span></h1>
+          <h2>Умный корректор русского языка</h2>
+          <p>Пиши без ошибок! Грамотей найдёт орфографические, грамматические и пунктуационные ошибки и объяснит каждое правило простым языком — с примером.</p>
+          <div class="hero__buttons">
+            <button class="btn btn--primary btn--lg" data-go="checker">Начать <span aria-hidden="true">→</span></button>
+            <button class="btn btn--ghost btn--lg" id="howBtn"><span class="play">▶</span> Как это работает?</button>
+          </div>
+          <div class="hero__stats">
+            <div class="stat"><b id="statRules">21</b><span id="statRulesLabel">правило</span></div>
+            <div class="stat"><b>3</b><span>вида ошибок</span></div>
+            <div class="stat"><b id="statTasks">20</b><span>заданий</span></div>
+          </div>
+        </div>
+
+        <div class="hero__art">
+          <button class="bubble" id="bubble" title="Нажми на меня!">Грамотность — это сила!</button>
+          <svg class="mascot" id="mascot" viewBox="0 0 440 420" role="img" aria-label="Робот Грамотей читает книгу">
+            <defs>
+              <linearGradient id="rbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E0FF"/></linearGradient>
+              <linearGradient id="rbBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9F6BFF"/><stop offset="1" stop-color="#5B4BFF"/></linearGradient>
+              <linearGradient id="rbScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2470"/><stop offset="1" stop-color="#0D0B2D"/></linearGradient>
+              <radialGradient id="rbGlow"><stop offset="0" stop-color="#C4B5FD" stop-opacity=".75"/><stop offset="1" stop-color="#E6E0FF" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="220" cy="215" r="200" fill="url(#rbGlow)"/>
+            <circle cx="220" cy="215" r="150" fill="#EDE8FF"/>
+            <!-- буквы вокруг -->
+            <g font-family="Nunito, sans-serif" font-weight="900">
+              <text class="fl fl1" x="58" y="120" font-size="46" fill="#8B5CF6">ё</text>
+              <text class="fl fl2" x="38" y="250" font-size="36" fill="#A78BFA">а</text>
+              <text class="fl fl3" x="374" y="200" font-size="42" fill="#5B4BFF">б</text>
+              <text class="fl fl1" x="378" y="110" font-size="30" fill="#C084FC">?</text>
+              <text class="fl fl2" x="102" y="300" font-size="28" fill="#5B4BFF">!</text>
+            </g>
+            <path d="M330 62 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z" fill="#FFB020"/>
+            <path d="M92 168 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#FFB020"/>
+            <!-- стопка книг -->
+            <rect x="44" y="356" width="124" height="22" rx="6" fill="#5B4BFF"/>
+            <rect x="54" y="336" width="106" height="20" rx="6" fill="#A78BFA"/>
+            <rect x="48" y="318" width="114" height="18" rx="6" fill="#FFB020"/>
+            <path d="M60 367h100M66 346h86M58 327h96" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+            <!-- растение -->
+            <path d="M352 300 q-30 -42 -8 -96 q22 44 8 96z" fill="#34D399"/>
+            <path d="M358 302 q28 -52 62 -62 q-10 47 -62 62z" fill="#10B981"/>
+            <path d="M350 304 q-42 -18 -54 -56 q42 10 54 56z" fill="#6EE7B7"/>
+            <path d="M330 304 h52 l-8 72 h-36z" fill="#8B5CF6"/>
+            <rect x="325" y="296" width="62" height="13" rx="6" fill="#5B4BFF"/>
+            <!-- тень -->
+            <ellipse cx="220" cy="392" rx="112" ry="13" fill="#5B4BFF" opacity=".16"/>
+            <!-- робот -->
+            <g class="robot">
+              <line x1="220" y1="60" x2="220" y2="86" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/>
+              <circle class="antenna" cx="220" cy="52" r="11" fill="#8B5CF6"/>
+              <circle cx="216" cy="48" r="3.5" fill="#fff" opacity=".85"/>
+              <rect x="122" y="124" width="22" height="50" rx="11" fill="#A78BFA"/>
+              <rect x="296" y="124" width="22" height="50" rx="11" fill="#A78BFA"/>
+              <rect x="138" y="84" width="164" height="128" rx="54" fill="url(#rbBody)" stroke="#D6CCFF" stroke-width="3"/>
+              <rect x="156" y="104" width="128" height="86" rx="36" fill="url(#rbScreen)"/>
+              <g class="eyes">
+                <path d="M182 148 q12 -16 24 0" stroke="#7DF9FF" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M234 148 q12 -16 24 0" stroke="#7DF9FF" stroke-width="7" fill="none" stroke-linecap="round"/>
+              </g>
+              <path d="M204 162 q16 14 32 0" stroke="#7DF9FF" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <circle cx="176" cy="166" r="7" fill="#FF7AB6" opacity=".6"/>
+              <circle cx="264" cy="166" r="7" fill="#FF7AB6" opacity=".6"/>
+              <path d="M172 114 q14 -8 30 -6" stroke="#fff" stroke-opacity=".28" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <rect x="202" y="208" width="36" height="16" rx="6" fill="#C4B5FD"/>
+              <rect x="150" y="218" width="140" height="130" rx="46" fill="url(#rbBody)" stroke="#D6CCFF" stroke-width="3"/>
+              <path d="M162 252 q-40 18 -40 50" stroke="#C4B5FD" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <path d="M278 252 q40 18 40 50" stroke="#C4B5FD" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <!-- книга -->
+              <path d="M112 262 L220 284 L328 262 L328 354 L220 376 L112 354 Z" fill="#3A2FC0"/>
+              <path d="M120 256 L218 276 L218 364 L120 344 Z" fill="url(#rbBook)"/>
+              <path d="M222 276 L320 256 L320 344 L222 364 Z" fill="url(#rbBook)"/>
+              <rect x="216" y="276" width="8" height="90" fill="#2E259E"/>
+              <text transform="translate(169 324) skewY(11.5)" font-family="Nunito, sans-serif" font-size="42" font-weight="900" fill="#fff" text-anchor="middle">А</text>
+              <text transform="translate(271 324) skewY(-11.5)" font-family="Nunito, sans-serif" font-size="42" font-weight="900" fill="#fff" text-anchor="middle">Я</text>
+              <circle cx="122" cy="302" r="18" fill="#fff" stroke="#D6CCFF" stroke-width="3"/>
+              <circle cx="318" cy="302" r="18" fill="#fff" stroke="#D6CCFF" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Карточки возможностей -->
+      <div class="container features">
+        <button class="feature" data-go="checker">
+          <span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>
+          <h3>Проверка текста</h3>
+          <p>Находит и исправляет все виды ошибок</p>
+        </button>
+        <button class="feature" data-go="rules">
+          <span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span>
+          <h3>Понятные объяснения</h3>
+          <p>Каждое исправление — с правилом и примером</p>
+        </button>
+        <button class="feature" data-go="trainer">
+          <span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V14M12 20V8M19 20V4"/></svg></span>
+          <h3>Развитие навыков</h3>
+          <p>Тренажёр и задания «Попробуй сам»</p>
+        </button>
+        <button class="feature" data-go="about">
+          <span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
+          <h3>Для 6 класса</h3>
+          <p>Правила школьной программы простым языком</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== ПРОВЕРКА ===================== -->
+    <section class="section" id="checker">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill">✍️ Проверка</span>
+          <h2>Проверка текста</h2>
+          <p>Вставь свой текст и получи исправления с объяснениями.</p>
+        </div>
+
+        <div class="checker">
+          <div class="checker__main">
+            <div class="card input-card">
+              <textarea id="textInput" maxlength="1000" placeholder="Напиши или вставь сюда свой текст… Например: «вчера я пошёл в школу а потом домой»" spellcheck="false"></textarea>
+              <div class="input-card__bar">
+                <span class="counter"><span id="charCount">0</span>/1000</span>
+                <div class="input-card__btns">
+                  <button class="btn btn--soft btn--sm" id="exampleBtn">📝 Пример</button>
+                  <button class="btn btn--soft btn--sm" id="clearBtn">🗑 Очистить</button>
+                  <button class="btn btn--primary" id="checkBtn"><span class="btn__label">Проверить</span> <span class="send">➤</span></button>
+                </div>
+              </div>
+              <p class="hint-line">Совет: нажми <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, чтобы проверить быстрее.</p>
+            </div>
+
+            <div id="results" class="results hidden" aria-live="polite">
+              <div class="card summary" id="summary"></div>
+
+              <div class="card">
+                <div class="card__head">
+                  <h3>Твой текст</h3>
+                  <div class="legend">
+                    <span><i class="dot t-orth"></i>Орфография</span>
+                    <span><i class="dot t-gram"></i>Грамматика</span>
+                    <span><i class="dot t-punct"></i>Пунктуация</span>
+                  </div>
+                </div>
+                <div id="highlighted" class="highlighted"></div>
+                <p class="hint-line">Нажми на подчёркнутое слово, чтобы увидеть правило.</p>
+              </div>
+
+              <div class="card corrected">
+                <div class="card__head">
+                  <h3><span class="ok-icon">✓</span> Исправленный текст</h3>
+                  <div class="corrected__btns">
+                    <button class="btn btn--soft btn--sm" id="copyBtn">📋 Копировать</button>
+                    <button class="btn btn--primary btn--sm" id="applyAllBtn">✨ Применить все</button>
+                  </div>
+                </div>
+                <div id="correctedText" class="corrected__text"></div>
+              </div>
+
+              <div class="card">
+                <div class="card__head"><h3>Обнаруженные ошибки</h3></div>
+                <div id="errorList" class="error-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="checker__side">
+            <div class="card rule-panel" id="rulePanel"></div>
+            <div class="card try-card" id="tryCard"></div>
+            <div class="card motivate">
+              <div class="mini-bot"></div>
+              <p>Каждая ошибка — <br>это шаг к грамотности!</p>
+              <button class="heart" id="heartBtn" aria-label="Нравится">♡</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ПРАВИЛА ===================== -->
+    <section class="section section--alt" id="rules">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill">📚 Библиотека</span>
+          <h2>Библиотека правил</h2>
+          <p>Все правила, которые знает Грамотей. Открой любое — и сразу потренируйся.</p>
+        </div>
+
+        <div class="rules-toolbar">
+          <label class="search">
+            <span>🔍</span>
+            <input type="search" id="ruleSearch" placeholder="Найти правило: жи-ши, запятая, не с глаголами…">
+          </label>
+          <div class="filters" id="ruleFilters">
+            <button class="chip-btn active" data-filter="all">Все</button>
+            <button class="chip-btn" data-filter="orth">✏️ Орфография</button>
+            <button class="chip-btn" data-filter="gram">🧩 Грамматика</button>
+            <button class="chip-btn" data-filter="punct">❗ Пунктуация</button>
+            <button class="chip-btn" data-filter="theory">📖 Теория</button>
+          </div>
+        </div>
+        <p class="rules-count" id="rulesCount"></p>
+        <div class="rules-grid" id="rulesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ТРЕНАЖЁР ===================== -->
+    <section class="section" id="trainer">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill">🎯 Тренажёр</span>
+          <h2>Тренажёр грамотности</h2>
+          <p>10 быстрых заданий. За каждый правильный ответ — 10 звёзд!</p>
+        </div>
+        <div class="card trainer" id="trainerBox"></div>
+      </div>
+    </section>
+
+    <!-- ===================== СПРОСИ ИИ ===================== -->
+    <section class="section section--alt" id="ask">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill">🤖 ИИ-помощник</span>
+          <h2>Спроси Грамотея</h2>
+          <p>Нажми на быстрый вопрос или напиши свой — ИИ объяснит простыми словами.</p>
+        </div>
+        <div class="card chat">
+          <div class="chat__top">
+            <div class="chat__who">
+              <div class="mini-bot"></div>
+              <div><b>Грамотей AI</b><span id="chatStatus" class="on">в сети · отвечает ИИ</span></div>
+            </div>
+            <div class="chat__top-btns">
+              <button class="btn btn--soft btn--sm" id="chatClear">🧹 Очистить</button>
+            </div>
+          </div>
+          <div class="chat__log" id="chatLog" aria-live="polite"></div>
+          <div class="chat__chips">
+            <button class="chip-btn" data-quick="tsya">-тся или -ться?</button>
+            <button class="chip-btn" data-quick="chto">Запятая перед «что»</button>
+            <button class="chip-btn" data-quick="zhishi">Упражнения на жи–ши</button>
+            <button class="chip-btn" data-quick="nadet">Надеть или одеть?</button>
+          </div>
+          <form class="chat__form" id="chatForm">
+            <textarea id="chatInput" rows="1" maxlength="600" placeholder="Напиши свой вопрос — ответит ИИ. Например: когда НЕ с глаголами пишется раздельно?"></textarea>
+            <button class="btn btn--primary" type="submit" id="chatSend" aria-label="Отправить">➤</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== О НАС ===================== -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="card about__main">
+          <span class="pill">💜 О проекте</span>
+          <h2>Не просто исправляет — <span class="grad">учит</span></h2>
+          <p>«Грамотей AI» — помощник для школьников. Обычные проверки просто меняют слово на правильное, и ты так и не узнаёшь, почему ошибся. Грамотей показывает ошибку, объясняет правило понятным языком, даёт пример и предлагает сразу потренироваться.</p>
+          <ul class="about__list">
+            <li><b id="aboutRules">21 правило</b> из школьной программы 5–6 классов</li>
+            <li><b>3 вида ошибок:</b> орфография, грамматика, пунктуация</li>
+            <li><b>Тренажёр</b> со звёздами и уровнями</li>
+            <li><b>Чат с ИИ:</b> задай любой вопрос о русском языке и получи понятный ответ</li>
+            <li>Проверка текста работает прямо в браузере — твой текст никуда не отправляется</li>
+          </ul>
+          <button class="btn btn--primary" data-go="checker">Проверить свой текст →</button>
+        </div>
+
+        <div class="about__side">
+          <div class="card">
+            <h3>Как пользоваться</h3>
+            <ol class="steps">
+              <li><span>1</span><div><b>Вставь текст</b><p>Сочинение, диктант или сообщение другу.</p></div></li>
+              <li><span>2</span><div><b>Нажми «Проверить»</b><p>Ошибки подсветятся разными цветами.</p></div></li>
+              <li><span>3</span><div><b>Читай объяснения</b><p>Нажми на ошибку — увидишь правило и пример.</p></div></li>
+              <li><span>4</span><div><b>Тренируйся</b><p>Реши «Попробуй сам» и задания тренажёра.</p></div></li>
+            </ol>
+          </div>
+          <div class="card tips">
+            <h3>💡 Советы грамотею</h3>
+            <p id="tipText"></p>
+            <button class="btn btn--soft btn--sm" id="tipBtn">Следующий совет →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ПОДВАЛ ===================== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="mini-bot mini-bot--footer"></div>
+        <div>
+          <b>Грамотей <span class="grad-light">AI</span></b>
+          <p>Пиши грамотно. Думай шире.</p>
+        </div>
+      </div>
+      <nav class="footer__nav">
+        <button data-go="home">Главная</button>
+        <button data-go="checker">Проверка</button>
+        <button data-go="rules">Правила</button>
+        <button data-go="trainer">Тренажёр</button>
+        <button data-go="ask">Спроси ИИ</button>
+        <button data-go="about">О нас</button>
+      </nav>
+      <p class="footer__copy">© 2026 Грамотей AI · Учебный проект</p>
+    </div>
+  </footer>
+
+  <!-- Модальное окно -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__box" role="dialog" aria-modal="true">
+      <button class="modal__close" id="modalClose" aria-label="Закрыть">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Уведомление -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
