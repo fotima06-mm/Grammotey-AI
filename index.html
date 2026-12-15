@@ -170,16 +170,21 @@
         <div class="checker">
           <div class="checker__main">
             <div class="card input-card">
-              <textarea id="textInput" maxlength="1000" placeholder="Напиши или вставь сюда свой текст… Например: «вчера я пошёл в школу а потом домой»" spellcheck="false"></textarea>
+              <textarea id="textInput" maxlength="3000" placeholder="Напиши или вставь сюда свой текст… Например: «вчера я пошёл в школу а потом домой»" spellcheck="false"></textarea>
               <div class="input-card__bar">
-                <span class="counter"><span id="charCount">0</span>/1000</span>
+                <span class="counter"><span id="charCount">0</span>/3000</span>
                 <div class="input-card__btns">
+                  <button class="btn btn--soft btn--sm" id="photoBtn" title="Сфотографируй текст из тетради или учебника">📷 Фото</button>
+                  <button class="btn btn--soft btn--sm" id="fileBtn" title="Файлы: .txt, .docx, .pdf или картинка">📎 Файл</button>
                   <button class="btn btn--soft btn--sm" id="exampleBtn">📝 Пример</button>
                   <button class="btn btn--soft btn--sm" id="clearBtn">🗑 Очистить</button>
                   <button class="btn btn--primary" id="checkBtn"><span class="btn__label">Проверить</span> <span class="send">➤</span></button>
                 </div>
               </div>
-              <p class="hint-line">Совет: нажми <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, чтобы проверить быстрее.</p>
+              <input type="file" id="photoInput" accept="image/*" hidden>
+              <input type="file" id="fileInput" accept=".txt,.md,.docx,.pdf,image/*" hidden>
+              <p class="upload-status hidden" id="uploadStatus"></p>
+              <p class="hint-line">Можно загрузить <b>фото</b> текста, файл <b>.txt, .docx, .pdf</b> или перетащить его в поле. Совет: нажми <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, чтобы проверить быстрее.</p>
             </div>
 
             <div id="results" class="results hidden" aria-live="polite">

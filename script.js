@@ -1231,7 +1231,7 @@ function closeMenu() { $('#nav').classList.remove('open'); $('#burger').classLis
 function updateCounter() {
   const len = $('#textInput').value.length;
   $('#charCount').textContent = len;
-  $('.counter').classList.toggle('warn', len > 900);
+  $('.counter').classList.toggle('warn', len > 2700);
 }
 
 function startCheck() {
@@ -1287,7 +1287,7 @@ function renderResults(text, errs) {
          <p>Слов в тексте: ${words}. Нажми на ошибку, чтобы узнать правило.</p>
          <div class="chips">
            ${srcChip}
-           ${Object.keys(counts).map(t => `<span class="chip t-${t}">${TYPES[t].icon} ${TYPES[t].name}: ${counts[t]}</span>`).join('')}
+           ${['orth', 'gram', 'punct'].map(t => `<span class="chip t-${t}${counts[t] ? '' : ' zero'}">${TYPES[t].icon} ${TYPES[t].name}: ${counts[t]}</span>`).join('')}
          </div>${extra}
        </div>`
     : `<div class="summary__big ok">✓</div>
@@ -1813,6 +1813,170 @@ async function chatSend(q) {
   }
 }
 
+
+/* ---------------------------------------------------------
+   6. ФОТО И ФАЙЛЫ: достаём текст и сразу проверяем
+   • .txt / .md / .docx — читаем прямо в браузере
+   • фото и .pdf — текст распознаёт ИИ через наш сервер
+   --------------------------------------------------------- */
+const MAX_TEXT = 3000;
+let uploadBusy = false;
+
+function uploadStatus(msg, isErr) {
+  const el = $('#uploadStatus');
+  if (!msg) { el.classList.add('hidden'); return; }
+  el.textContent = msg;
+  el.classList.toggle('err', !!isErr);
+  el.classList.remove('hidden');
+}
+
+const readAsText = (file) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result));
+  r.onerror = () => rej(new Error('Не удалось прочитать файл.'));
+  r.readAsText(file, 'utf-8');
+});
+const readAsBuffer = (file) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result);
+  r.onerror = () => rej(new Error('Не удалось прочитать файл.'));
+  r.readAsArrayBuffer(file);
+});
+
+// Уменьшаем фото, чтобы оно быстро отправлялось (до 1800 px по большей стороне)
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Не удалось открыть картинку. Попробуй формат JPG или PNG.')); };
+    img.src = url;
+  });
+}
+
+const toBase64 = (buf) => {
+  let s = '';
+  const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+function loadMammoth() {
+  return new Promise((res, rej) => {
+    if (window.mammoth) return res(window.mammoth);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+    s.onload = () => res(window.mammoth);
+    s.onerror = () => rej(new Error('Не удалось загрузить читалку Word-файлов (нужен интернет). Сохрани текст как .txt или скопируй его в поле.'));
+    document.head.appendChild(s);
+  });
+}
+
+// Просим сервер распознать текст на фото или в PDF
+async function recognize(mediaType, base64) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const res = await fetch('/api/read', {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ media_type: mediaType, data: base64 })
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* не JSON */ }
+    if (!res.ok) { const err = new Error((data && data.error) || ''); err.status = res.status; throw err; }
+    return (data && data.text) || '';
+  } finally { clearTimeout(timer); }
+}
+
+async function extractText(file) {
+  const name = (file.name || '').toLowerCase();
+  const type = file.type || '';
+  if (type.startsWith('image/')) {
+    uploadStatus('📷 Читаю текст с фото… это займёт несколько секунд');
+    return recognize('image/jpeg', await shrinkImage(file));
+  }
+  if (type === 'application/pdf' || name.endsWith('.pdf')) {
+    if (file.size > 4 * 1024 * 1024) throw new Error('PDF больше 4 МБ. Загрузи файл поменьше или сфотографируй страницу.');
+    uploadStatus('📄 Читаю PDF… это займёт несколько секунд');
+    return recognize('application/pdf', toBase64(await readAsBuffer(file)));
+  }
+  if (name.endsWith('.docx')) {
+    uploadStatus('📄 Открываю Word-файл…');
+    const mammoth = await loadMammoth();
+    const out = await mammoth.extractRawText({ arrayBuffer: await readAsBuffer(file) });
+    return out.value || '';
+  }
+  if (name.endsWith('.txt') || name.endsWith('.md') || type.startsWith('text/')) {
+    return readAsText(file);
+  }
+  if (name.endsWith('.doc')) throw new Error('Старый формат .doc не поддерживается. Сохрани файл как .docx или .txt.');
+  throw new Error('Такой файл не подходит. Загрузи фото, .txt, .docx или .pdf.');
+}
+
+async function handleFile(file) {
+  if (!file || uploadBusy) return;
+  if (file.size > 15 * 1024 * 1024) { uploadStatus('Файл слишком большой (больше 15 МБ).', true); return; }
+  uploadBusy = true;
+  ['#photoBtn', '#fileBtn', '#checkBtn'].forEach(s => { $(s).disabled = true; });
+  try {
+    let text = (await extractText(file)).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!text || text === 'НЕТ_ТЕКСТА') {
+      uploadStatus('Не нашёл текст. Попробуй сфотографировать ближе и при хорошем свете.', true);
+      return;
+    }
+    let note = '';
+    if (text.length > MAX_TEXT) {
+      text = text.slice(0, MAX_TEXT);
+      note = ` Взял первые ${MAX_TEXT} символов — остальное проверь отдельно.`;
+    }
+    const ta = $('#textInput');
+    ta.value = text;
+    updateCounter();
+    uploadStatus('✅ Текст получен.' + note);
+    toast('✅ Текст из файла вставлен — проверяю!');
+    ['#photoBtn', '#fileBtn', '#checkBtn'].forEach(s => { $(s).disabled = false; });
+    uploadBusy = false;
+    startCheck();
+    return;
+  } catch (err) {
+    uploadStatus('⚠️ ' + (err.name === 'AbortError' ? 'ИИ слишком долго читает файл. Попробуй ещё раз.' : (err.status ? friendlyAIError(err) : err.message)), true);
+  } finally {
+    ['#photoBtn', '#fileBtn', '#checkBtn'].forEach(s => { $(s).disabled = false; });
+    uploadBusy = false;
+  }
+}
+
+function initUpload() {
+  $('#photoBtn').addEventListener('click', () => $('#photoInput').click());
+  $('#fileBtn').addEventListener('click', () => $('#fileInput').click());
+  ['#photoInput', '#fileInput'].forEach(sel => $(sel).addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    handleFile(f);
+  }));
+  const card = $('.input-card');
+  ['dragenter', 'dragover'].forEach(ev => card.addEventListener(ev, (e) => { e.preventDefault(); card.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => card.addEventListener(ev, (e) => { e.preventDefault(); card.classList.remove('drag'); }));
+  card.addEventListener('drop', (e) => handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
+  // Вставка картинки из буфера (Ctrl+V)
+  $('#textInput').addEventListener('paste', (e) => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) { e.preventDefault(); handleFile(it.getAsFile()); return; }
+    }
+  });
+}
+
 /* ---------- Запуск ---------- */
 function init() {
   updateHeader();
@@ -1869,6 +2033,7 @@ function init() {
   ta.addEventListener('input', updateCounter);
   ta.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') startCheck(); });
   $('#checkBtn').addEventListener('click', startCheck);
+  initUpload();
   $('#exampleBtn').addEventListener('click', () => {
     ta.value = EXAMPLES[exampleIdx];
     exampleIdx = (exampleIdx + 1) % EXAMPLES.length;

@@ -621,3 +621,13 @@ mark.err.ins.t-orth { background: var(--pink); }
 .msg details { margin-top: 8px; }
 .msg summary { cursor: pointer; color: var(--accent); }
 .msg i { font-style: italic; }
+
+/* Подсветка вставок для грамматики и теории (раньше не было видно) */
+mark.err.ins.t-gram { background: var(--gram); }
+mark.err.ins.t-theory { background: #0EA5E9; }
+.chip.zero { opacity: .45; }
+
+/* Загрузка фото и файлов */
+.upload-status { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--surface); color: var(--accent); font-weight: 800; font-size: 14px; }
+.upload-status.err { background: #FFF0F0; color: #C62828; }
+.input-card.drag textarea { border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(91,75,255,.18); }

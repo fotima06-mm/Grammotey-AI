@@ -48,6 +48,31 @@ async function askClaude(messages) {
   return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
 }
 
+// ---------- Распознавание текста с фото и PDF ----------
+const PROMPT_READ = `Ты — программа распознавания текста. Перепиши весь русский (или казахский) текст с файла ДОСЛОВНО.
+Очень важно: НЕ исправляй ошибки, ничего не добавляй и не убирай — орфографические и пунктуационные ошибки нужно сохранить как есть.
+Сохраняй абзацы. Выведи только сам текст, без пояснений и кавычек.
+Если на файле нет читаемого текста, ответь одним словом: НЕТ_ТЕКСТА`;
+
+const READ_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+
+async function readFileText(mediaType, data) {
+  const block = mediaType === 'application/pdf'
+    ? { type: 'document', source: { type: 'base64', media_type: mediaType, data } }
+    : { type: 'image', source: { type: 'base64', media_type: mediaType, data } };
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model: MODEL, max_tokens: 3000, system: PROMPT_READ,
+      messages: [{ role: 'user', content: [block, { type: 'text', text: 'Перепиши текст с этого файла дословно, ничего не исправляя.' }] }]
+    })
+  });
+  const out = await res.json().catch(() => null);
+  if (!res.ok) throw { status: res.status, message: out && out.error && out.error.message };
+  return (out.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+}
+
 // ---------- Защита: не больше 20 запросов в минуту с одного адреса ----------
 const hits = new Map();
 function tooMany(ip) {
@@ -82,26 +107,31 @@ const FILES = {
 http.createServer((req, res) => {
   const url = req.url.split('?')[0];
 
-  if (req.method === 'POST' && url === '/api/ai') {
+  if (req.method === 'POST' && (url === '/api/ai' || url === '/api/read')) {
     const ip = req.socket.remoteAddress || '';
-    if (tooMany(ip)) return sendJSON(res, 429, { error: 'Слишком много вопросов. Подожди минуту.' });
+    if (tooMany(ip)) return sendJSON(res, 429, { error: 'Слишком много запросов. Подожди минуту.' });
     if (!KEY) return sendJSON(res, 500, { error: 'На сервере не задан AI_API_KEY (файл .env).' });
 
+    const limit = url === '/api/read' ? 8000000 : 40000;
     let body = '';
     let tooBig = false;
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 40000) { tooBig = true; req.destroy(); }
+      if (body.length > limit) { tooBig = true; req.destroy(); }
     });
     req.on('end', async () => {
       if (tooBig) return;
       let payload;
       try { payload = JSON.parse(body); } catch (e) { return sendJSON(res, 400, { error: 'Неверный JSON' }); }
-      const messages = payload && payload.messages;
-      if (!validMessages(messages)) return sendJSON(res, 400, { error: 'Неверный запрос' });
       try {
-        const text = await askClaude(messages);
-        sendJSON(res, 200, { text });
+        if (url === '/api/read') {
+          const { media_type, data } = payload || {};
+          if (!READ_TYPES.includes(media_type) || typeof data !== 'string' || data.length < 100) return sendJSON(res, 400, { error: 'Неверный файл' });
+          return sendJSON(res, 200, { text: await readFileText(media_type, data) });
+        }
+        const messages = payload && payload.messages;
+        if (!validMessages(messages)) return sendJSON(res, 400, { error: 'Неверный запрос' });
+        sendJSON(res, 200, { text: await askClaude(messages) });
       } catch (err) {
         const status = (err && err.status) || 502;
         console.error('Ошибка ИИ:', status, err && err.message);
